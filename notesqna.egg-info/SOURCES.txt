@@ -1,0 +1,13 @@
+README.md
+pyproject.toml
+notesqna.egg-info/PKG-INFO
+notesqna.egg-info/SOURCES.txt
+notesqna.egg-info/dependency_links.txt
+notesqna.egg-info/entry_points.txt
+notesqna.egg-info/requires.txt
+notesqna.egg-info/top_level.txt
+nqa/__init__.py
+nqa/__main__.py
+nqa/cli.py
+nqa/configs/__init__.py
+nqa/configs/cli.py
