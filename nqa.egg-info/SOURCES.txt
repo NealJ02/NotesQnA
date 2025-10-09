@@ -21,4 +21,5 @@ nqa/database/connection.py
 nqa/database/models.py
 nqa/services/__init__.py
 nqa/services/database_service.py
+nqa/services/llm_service.py
 nqa/services/vector_store.py

@@ -73,7 +73,7 @@ class ChromaDBService:
 
         print(f"Added {len(chunks)} chunks to ChromaDB for file {file_id}")
 
-    def search_chunks(self, query: str, top_k: int = 5, file_id: int | None = None) -> list[dict[str, any]]:
+    def search_chunks(self, query: str, file_id: int | None = None) -> list[dict[str, any]]:
         """Search for relevant chunks using semantic similarity.
 
         Args:
@@ -84,6 +84,8 @@ class ChromaDBService:
         Returns:
             List of relevant chunks with metadata and similarity scores.
         """
+        top_k = self.config.top_k
+
         # Generate query embedding
         query_embedding = self.embedding_model.encode([query]).tolist()[0]
 

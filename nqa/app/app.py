@@ -151,7 +151,7 @@ class AppWorkflow:
 
         # Search for relevant chunks using ChromaDB
         try:
-            search_results = self.vector_service.search_chunks(question, top_k=1)
+            search_results = self.vector_service.search_chunks(question)
             print(f"Found {len(search_results)} relevant chunks:")
             for i, result in enumerate(search_results, 1):
                 print(f"  {i}. File {result['file_id']}, Chunk {result['chunk_index']} (Score: {result['similarity_score']:.3f})")

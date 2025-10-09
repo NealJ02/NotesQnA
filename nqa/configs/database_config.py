@@ -9,11 +9,12 @@ class DatabaseConfig:
         self.sqlite_path = "notes_qa.db"
         self.chroma_path = "./chroma_db"
         self.embedding_model = "all-MiniLM-L6-v2"
-        self.llm_model_name = "microsoft/DialoGPT-medium"
+        self.llm_model_name = "Qwen/Qwen3-4B-Instruct-2507"
         self.max_context_length = 1024
         self.generation_temperature = 1
-        self.max_new_tokens = 150
+        self.max_new_tokens = 300
         self.device = "auto"
+        self.top_k = 3
 
     def get_database_url(self) -> str:
         """Get the database URL."""

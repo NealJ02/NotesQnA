@@ -66,17 +66,15 @@ class LocalLLMService:
         if tokenizer.pad_token is None:
             tokenizer.pad_token = tokenizer.eos_token
 
-        # Load model
-        device_map = "auto" if device == "cuda" else None
+        # Load model (use CUDA_VISIBLE_DEVICES env var to control GPU selection)
         model = AutoModelForCausalLM.from_pretrained(
             model_name,
-            torch_dtype=torch.float16 if device == "cuda" else torch.float32,
-            device_map=device_map
+            torch_dtype=torch.float16 if "cuda" in device else torch.float32,
+            low_cpu_mem_usage=True  # More efficient loading
         )
 
-        # Move to device if not using device_map
-        if device != "cuda" or device_map is None:
-            model = model.to(device)
+        # Move to specific device
+        model = model.to(device)
 
         # Set to evaluation mode
         model.eval()
@@ -119,27 +117,37 @@ class LocalLLMService:
         Returns:
             Generated text from the model.
         """
-        # Tokenize the prompt
-        inputs = self.tokenizer.encode(prompt, return_tensors="pt")
+        # Tokenize the prompt with attention mask
+        inputs = self.tokenizer(
+            prompt,
+            return_tensors="pt",
+            padding=True,
+            truncation=True,
+            max_length=self.max_context_length
+        )
 
         # Move inputs to the same device as the model
-        inputs = inputs.to(self.model.device)
+        inputs = {k: v.to(self.model.device) for k, v in inputs.items()}
+
+        # Clamp temperature to avoid numerical instability
+        temperature = max(0.1, min(self.generation_temperature, 2.0))
 
         # Generate text
         with torch.no_grad():
             outputs = self.model.generate(
-                inputs,
+                **inputs,
                 max_new_tokens=self.max_new_tokens,
-                temperature=self.generation_temperature,
-                do_sample=True,
-                pad_token_id=self.tokenizer.eos_token_id,
-                eos_token_id=self.tokenizer.eos_token_id
+                temperature=temperature,
+                do_sample=temperature > 0,
+                pad_token_id=self.tokenizer.pad_token_id,
+                eos_token_id=self.tokenizer.eos_token_id,
+                top_p=0.9,  # Add nucleus sampling for stability
+                repetition_penalty=1.1  # Reduce repetition
             )
 
-        # Decode the generated text
-        generated_text = self.tokenizer.decode(outputs[0], skip_special_tokens=True)
-
-        # Remove the original prompt from the generated text
-        answer = generated_text[len(prompt):].strip()
+        # Decode only the newly generated tokens (excluding the input prompt)
+        input_length = inputs['input_ids'].shape[1]
+        generated_tokens = outputs[0][input_length:]
+        answer = self.tokenizer.decode(generated_tokens, skip_special_tokens=True).strip()
 
         return answer

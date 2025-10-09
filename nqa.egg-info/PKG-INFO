@@ -3,6 +3,7 @@ Name: nqa
 Version: 0.1.0
 Summary: Local Notes Q&A
 Requires-Python: >=3.11
+Requires-Dist: accelerate>=1.10.1
 Requires-Dist: chromadb>=1.1.0
 Requires-Dist: nicegui>=2.24.2
 Requires-Dist: pydantic>=2.0.0
